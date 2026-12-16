@@ -326,6 +326,8 @@ class TunnelWorker {
       ssl,
       argString,
       haProxy,
+      connectTimeoutMs,
+      establishTimeoutMs,
     ] = await Promise.all([
       this.config.getServerAddress(),
       this.config.getToken(),
@@ -348,6 +350,8 @@ class TunnelWorker {
       this.config.getTunnelSsl(),
       this.config.getArgument(),
       this.config.getHaProxy(),
+      this.config.getConnectTimeoutMs(),
+      this.config.getEstablishTimeoutMs(),
     ]);
 
     // Assign simple values
@@ -369,6 +373,8 @@ class TunnelWorker {
     options.webDebugger = webDebugger;
     options.optional!.ssl = ssl ?? false;
     options.haProxy = (haProxy as HaProxyVersion) || undefined;
+    options.connectTimeoutMs = connectTimeoutMs ?? undefined;
+    options.establishTimeoutMs = establishTimeoutMs ?? undefined;
 
     // Handle header modification
     options.headerModification = Array.isArray(headerModificationRaw)

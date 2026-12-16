@@ -47,6 +47,10 @@ export interface PinggyNative {
   configSetMaxReconnectAttempts(configRef: number, maxReconnectAttempts: number): void;
   /** Set reconnect interval configuration for a config. */
   configSetReconnectInterval(configRef: number, reconnectInterval: number): void;
+  /** Set the server connect timeout (TCP connect + TLS handshake), in milliseconds, for a config. */
+  configSetConnectTimeoutMs(configRef: number, connectTimeoutMs: number): void;
+  /** Set the tunnel-establish timeout (session setup, authentication and first forwarding), in milliseconds, for a config. */
+  configSetEstablishTimeoutMs(configRef: number, establishTimeoutMs: number): void;
   /** Set HTTPS-only configuration for a config. */
   configSetHttpsOnly(configRef: number, httpsOnly: boolean): void;
   /** Set IP whitelist configuration for a config. */
@@ -150,6 +154,10 @@ export interface PinggyNative {
   configGetMaxReconnectAttempts(configRef: number): number;
   /** Get reconnect interval configuration for a config. */
   configGetReconnectInterval(configRef: number): number;
+  /** Get the server connect timeout, in milliseconds, for a config. */
+  configGetConnectTimeoutMs(configRef: number): number;
+  /** Get the tunnel-establish timeout, in milliseconds, for a config. */
+  configGetEstablishTimeoutMs(configRef: number): number;
   /** Get force configuration for a config. */
   configGetForce(configRef: number): boolean;
   /** Get the authentication token for a config. */

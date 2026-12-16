@@ -700,6 +700,27 @@ export class TunnelInstance {
   }
 
   /**
+   * Returns the server connect timeout (TCP connect + TLS handshake) for this tunnel instance.
+   *
+   * @group Configuration
+   * @returns {Promise<number | null>} The connect timeout in milliseconds, or `null` if not available.
+   */
+  public async getConnectTimeoutMs(): Promise<number | null> {
+    return await this.activeConfig.getConnectTimeoutMs() ?? null;
+  }
+
+  /**
+   * Returns the tunnel-establish timeout (session setup, authentication and first forwarding)
+   * for this tunnel instance.
+   *
+   * @group Configuration
+   * @returns {Promise<number | null>} The establish timeout in milliseconds, or `null` if not available.
+   */
+  public async getEstablishTimeoutMs(): Promise<number | null> {
+    return await this.activeConfig.getEstablishTimeoutMs() ?? null;
+  }
+
+  /**
    * Returns the WebDebugger address for this tunnel instance.
    *
    * @group Web Debugging

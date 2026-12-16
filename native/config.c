@@ -1752,6 +1752,132 @@ napi_value ConfigGetMaxReconnectAttempts(napi_env env, napi_callback_info info)
 
     return result;
 }
+
+// Wrapper for pinggy_config_set_connect_timeout_ms
+napi_value ConfigSetConnectTimeoutMs(napi_env env, napi_callback_info info)
+{
+    size_t argc = 2;
+    napi_value args[2];
+    napi_status status;
+
+    // Parse arguments
+    status = napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+    NAPI_CHECK_STATUS_THROW(env, status, "Failed to parse arguments");
+
+    // Validate the number of arguments
+    NAPI_CHECK_CONDITION_THROW(env, argc >= 2, "Expected two arguments (config, connectTimeoutMs)");
+
+    // Get the first argument: config (pinggy_ref_t / uint32_t)
+    pinggy_ref_t config;
+    status = napi_get_value_uint32(env, args[0], &config);
+    NAPI_CHECK_STATUS_THROW(env, status, "Invalid config argument");
+
+    // Get the second argument: connectTimeoutMs (pinggy_uint32_t / uint32_t)
+    uint32_t connectTimeoutMs;
+    status = napi_get_value_uint32(env, args[1], &connectTimeoutMs);
+    NAPI_CHECK_STATUS_THROW(env, status, "Invalid connectTimeoutMs argument");
+
+    // Call the pinggy_config_set_connect_timeout_ms function
+    pinggy_config_set_connect_timeout_ms(config, (pinggy_uint32_t)connectTimeoutMs);
+
+    // Return undefined (as the C function returns void)
+    napi_value result;
+    napi_get_undefined(env, &result);
+    return result;
+}
+
+// Wrapper for pinggy_config_get_connect_timeout_ms
+napi_value ConfigGetConnectTimeoutMs(napi_env env, napi_callback_info info)
+{
+    size_t argc = 1;
+    napi_value args[1];
+    napi_status status;
+
+    // Parse arguments
+    status = napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+    NAPI_CHECK_STATUS_THROW(env, status, "Failed to parse arguments");
+
+    // Validate the number of arguments
+    NAPI_CHECK_CONDITION_THROW(env, argc >= 1, "Expected one argument (config)");
+
+    // Get the first argument: config (pinggy_ref_t / uint32_t)
+    pinggy_ref_t config;
+    status = napi_get_value_uint32(env, args[0], &config);
+    NAPI_CHECK_STATUS_THROW(env, status, "Invalid config argument");
+
+    // Call the pinggy function to get the connect timeout
+    pinggy_uint32_t connectTimeoutMs = pinggy_config_get_connect_timeout_ms(config);
+
+    // Return the connect timeout (milliseconds) as a JavaScript number
+    napi_value result;
+    status = napi_create_uint32(env, (uint32_t)connectTimeoutMs, &result);
+    NAPI_CHECK_STATUS_THROW(env, status, "Failed to create result");
+
+    return result;
+}
+
+// Wrapper for pinggy_config_set_establish_timeout_ms
+napi_value ConfigSetEstablishTimeoutMs(napi_env env, napi_callback_info info)
+{
+    size_t argc = 2;
+    napi_value args[2];
+    napi_status status;
+
+    // Parse arguments
+    status = napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+    NAPI_CHECK_STATUS_THROW(env, status, "Failed to parse arguments");
+
+    // Validate the number of arguments
+    NAPI_CHECK_CONDITION_THROW(env, argc >= 2, "Expected two arguments (config, establishTimeoutMs)");
+
+    // Get the first argument: config (pinggy_ref_t / uint32_t)
+    pinggy_ref_t config;
+    status = napi_get_value_uint32(env, args[0], &config);
+    NAPI_CHECK_STATUS_THROW(env, status, "Invalid config argument");
+
+    // Get the second argument: establishTimeoutMs (pinggy_uint32_t / uint32_t)
+    uint32_t establishTimeoutMs;
+    status = napi_get_value_uint32(env, args[1], &establishTimeoutMs);
+    NAPI_CHECK_STATUS_THROW(env, status, "Invalid establishTimeoutMs argument");
+
+    // Call the pinggy_config_set_establish_timeout_ms function
+    pinggy_config_set_establish_timeout_ms(config, (pinggy_uint32_t)establishTimeoutMs);
+
+    // Return undefined (as the C function returns void)
+    napi_value result;
+    napi_get_undefined(env, &result);
+    return result;
+}
+
+// Wrapper for pinggy_config_get_establish_timeout_ms
+napi_value ConfigGetEstablishTimeoutMs(napi_env env, napi_callback_info info)
+{
+    size_t argc = 1;
+    napi_value args[1];
+    napi_status status;
+
+    // Parse arguments
+    status = napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+    NAPI_CHECK_STATUS_THROW(env, status, "Failed to parse arguments");
+
+    // Validate the number of arguments
+    NAPI_CHECK_CONDITION_THROW(env, argc >= 1, "Expected one argument (config)");
+
+    // Get the first argument: config (pinggy_ref_t / uint32_t)
+    pinggy_ref_t config;
+    status = napi_get_value_uint32(env, args[0], &config);
+    NAPI_CHECK_STATUS_THROW(env, status, "Invalid config argument");
+
+    // Call the pinggy function to get the establish timeout
+    pinggy_uint32_t establishTimeoutMs = pinggy_config_get_establish_timeout_ms(config);
+
+    // Return the establish timeout (milliseconds) as a JavaScript number
+    napi_value result;
+    status = napi_create_uint32(env, (uint32_t)establishTimeoutMs, &result);
+    NAPI_CHECK_STATUS_THROW(env, status, "Failed to create result");
+
+    return result;
+}
 // Wrapper for pinggy_config_set_forwardings
 napi_value ConfigSetForwardings(napi_env env, napi_callback_info info)
 {
@@ -2043,6 +2169,8 @@ napi_value Init1(napi_env env, napi_value exports)
         set_reconnect_interval_fn,
         set_auto_reconnect_fn,
         set_max_reconnect_attempts_fn,
+        set_connect_timeout_ms_fn,
+        set_establish_timeout_ms_fn,
         set_reverse_proxy_fn,
         set_forwarding_simple_fn,
         set_forwarding_fn,
@@ -2073,6 +2201,8 @@ napi_value Init1(napi_env env, napi_value exports)
         get_reconnect_interval_fn,
         get_auto_reconnect_fn,
         get_max_reconnect_attempts_fn,
+        get_connect_timeout_ms_fn,
+        get_establish_timeout_ms_fn,
         get_pinggy_version_fn,
         get_forwarding_fn,
         get_webdebugger_fn,
@@ -2264,6 +2394,18 @@ napi_value Init1(napi_env env, napi_value exports)
 
     napi_create_function(env, NULL, 0, ConfigGetReconnectInterval, NULL, &get_reconnect_interval_fn);
     napi_set_named_property(env, exports, "configGetReconnectInterval", get_reconnect_interval_fn);
+
+    napi_create_function(env, NULL, 0, ConfigSetConnectTimeoutMs, NULL, &set_connect_timeout_ms_fn);
+    napi_set_named_property(env, exports, "configSetConnectTimeoutMs", set_connect_timeout_ms_fn);
+
+    napi_create_function(env, NULL, 0, ConfigGetConnectTimeoutMs, NULL, &get_connect_timeout_ms_fn);
+    napi_set_named_property(env, exports, "configGetConnectTimeoutMs", get_connect_timeout_ms_fn);
+
+    napi_create_function(env, NULL, 0, ConfigSetEstablishTimeoutMs, NULL, &set_establish_timeout_ms_fn);
+    napi_set_named_property(env, exports, "configSetEstablishTimeoutMs", set_establish_timeout_ms_fn);
+
+    napi_create_function(env, NULL, 0, ConfigGetEstablishTimeoutMs, NULL, &get_establish_timeout_ms_fn);
+    napi_set_named_property(env, exports, "configGetEstablishTimeoutMs", get_establish_timeout_ms_fn);
 
     napi_create_function(env, NULL, 0, ConfigSetHaproxy, NULL, &set_haproxy_fn);
     napi_set_named_property(env, exports, "configSetHaproxy", set_haproxy_fn);
