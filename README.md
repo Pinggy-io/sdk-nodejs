@@ -276,6 +276,8 @@ interface TunnelConfigurationV1 {
   autoReconnect?: boolean; // Auto-reconnect configuration for the tunnel.
   reconnectInterval?:number; // Time interval (in seconds) between reconnection attempts.(default: 5)
   maxReconnectAttempts?:number; // Maximum number of reconnection attempts before giving up.(default: 20)
+  connectTimeoutMs?: number; // Timeout (ms) for reaching the Pinggy server: TCP connect + TLS handshake.(default: 30000)
+  establishTimeoutMs?: number; // Timeout (ms) for session setup, authentication and the first forwarding.(default: 30000)
   optional?: Optional; // Optional command prefix
   
 }
@@ -332,6 +334,8 @@ interface Optional {
 - `autoReconnect`: Automatically try to reconnect the tunnel if the connection drops. Set to `true` to enable automatic reconnection.
 - `reconnectInterval`: Time in seconds between automatic reconnection attempts (default: 5). Increase to reduce retry frequency.
 - `maxReconnectAttempts`: Maximum number of reconnection attempts before the tunnel gives up (default: 20).
+- `connectTimeoutMs`: Time in milliseconds allowed for reaching the Pinggy server, from the TCP connect through the TLS handshake (default: 30000). When it expires the attempt fails; with `autoReconnect` on, it is retried, otherwise `start()` rejects.
+- `establishTimeoutMs`: Time in milliseconds allowed for setting up the tunnel once connected: session setup, authentication and the first forwarding (default: 30000). When it expires the attempt fails; with `autoReconnect` on, it is retried, otherwise `start()` rejects.
 - `optional`: Miscellaneous optional parameters for advanced setups:
   - `sniServerName`: Override the SNI server name used during TLS handshakes.
   - `ssl`: Whether to use SSL for tunnel setup (default: `false`).

@@ -301,6 +301,32 @@ export class Config implements IConfig {
           : undefined
       );
 
+      // Set server connect timeout if provided
+      this.safeSet(
+        () => {
+          if (options.connectTimeoutMs !== undefined) {
+            this.addon.configSetConnectTimeoutMs(configRef, options.connectTimeoutMs as number);
+          }
+        },
+        "Connect timeout configuration",
+        options.connectTimeoutMs !== undefined
+          ? `Connect timeout set to: ${options.connectTimeoutMs} ms`
+          : undefined
+      );
+
+      // Set tunnel-establish timeout if provided
+      this.safeSet(
+        () => {
+          if (options.establishTimeoutMs !== undefined) {
+            this.addon.configSetEstablishTimeoutMs(configRef, options.establishTimeoutMs as number);
+          }
+        },
+        "Establish timeout configuration",
+        options.establishTimeoutMs !== undefined
+          ? `Establish timeout set to: ${options.establishTimeoutMs} ms`
+          : undefined
+      );
+
       // Set force configuration if provided
       if (options.force !== undefined) {
         try {
@@ -726,6 +752,32 @@ export class Config implements IConfig {
       return this.configRef ? this.addon.configGetMaxReconnectAttempts(this.configRef) : null;
     } catch (e) {
       Logger.error("Error getting Max Reconnect Attempts configuration:", e as Error);
+      return null;
+    }
+  }
+
+  /**
+   * Gets the server connect timeout (TCP connect + TLS handshake).
+   * @returns {number | null} The connect timeout in milliseconds, or null if unavailable.
+   */
+  public getConnectTimeoutMs(): number | null {
+    try {
+      return this.configRef ? this.addon.configGetConnectTimeoutMs(this.configRef) : null;
+    } catch (e) {
+      Logger.error("Error getting Connect Timeout configuration:", e as Error);
+      return null;
+    }
+  }
+
+  /**
+   * Gets the tunnel-establish timeout (session setup, authentication and first forwarding).
+   * @returns {number | null} The establish timeout in milliseconds, or null if unavailable.
+   */
+  public getEstablishTimeoutMs(): number | null {
+    try {
+      return this.configRef ? this.addon.configGetEstablishTimeoutMs(this.configRef) : null;
+    } catch (e) {
+      Logger.error("Error getting Establish Timeout configuration:", e as Error);
       return null;
     }
   }

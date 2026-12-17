@@ -287,6 +287,22 @@ export type TunnelConfigurationV1 = {
    */
   maxReconnectAttempts?: number;
   /**
+   * Timeout, in milliseconds, for connecting to the Pinggy server: the TCP
+   * connect plus the TLS handshake. When it expires the attempt fails and,
+   * if `autoReconnect` is on, a reconnect is scheduled.
+   * Must be an integer from 1 to 4294967295.
+   * @default 30000
+   */
+  connectTimeoutMs?: number;
+  /**
+   * Timeout, in milliseconds, for establishing the tunnel once connected:
+   * session setup, authentication and the first forwarding. When it expires
+   * the attempt fails and, if `autoReconnect` is on, a reconnect is scheduled.
+   * Must be an integer from 1 to 4294967295.
+   * @default 30000
+   */
+  establishTimeoutMs?: number;
+  /**
    *  Keep-alive interval for SSH and heartbeat for SDK, in seconds. Set to 0 to disable.
    */
   keepAliveInterval?: number;
@@ -313,6 +329,8 @@ export class TunnelConfiguration implements TunnelConfigurationV1 {
   public autoReconnect?: boolean;
   public reconnectInterval?: number;
   public maxReconnectAttempts?: number;
+  public connectTimeoutMs?: number;
+  public establishTimeoutMs?: number;
 
   private hostPortRegex = /^[a-zA-Z0-9.-]+:\d+$/;
   // IPv4
@@ -347,6 +365,8 @@ export class TunnelConfiguration implements TunnelConfigurationV1 {
     this.autoReconnect = options.autoReconnect;
     this.reconnectInterval = options.reconnectInterval;
     this.maxReconnectAttempts = options.maxReconnectAttempts;
+    this.connectTimeoutMs = options.connectTimeoutMs;
+    this.establishTimeoutMs = options.establishTimeoutMs;
   }
 
   /**
@@ -545,6 +565,23 @@ export class TunnelConfiguration implements TunnelConfigurationV1 {
         errors.push("Max reconnect attempts must be 0 (unlimited) or greater");
       }
     }
+
+    // Validate connection timeouts. libpinggy takes them as uint32
+    // milliseconds and has no "disabled" value: 0 would fail every attempt.
+    const timeouts: [string, number | undefined][] = [
+      ["connectTimeoutMs", this.connectTimeoutMs],
+      ["establishTimeoutMs", this.establishTimeoutMs],
+    ];
+    timeouts.forEach(([name, value]) => {
+      if (
+        value !== undefined &&
+        !(Number.isInteger(value) && value >= 1 && value <= 0xffffffff)
+      ) {
+        errors.push(
+          `Invalid ${name}: ${value}. Must be an integer number of milliseconds from 1 to 4294967295`,
+        );
+      }
+    });
 
     // Validate HAProxy PROXY protocol version
     if (this.haProxy !== undefined) {

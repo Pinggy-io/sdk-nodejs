@@ -14,7 +14,7 @@ copy.cjs
 demo.ts
 index-test.js
 install.js
-jest.config.js
+jest.config.cjs
 *.log
 Makefile
 
